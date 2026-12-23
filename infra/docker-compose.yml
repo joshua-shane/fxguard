@@ -1,0 +1,51 @@
+name: fxguard
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fxguard
+      POSTGRES_PASSWORD: fxguard        # dev only; override via .env in staging
+      POSTGRES_DB: fxguard
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fxguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    environment:
+      DATABASE_URL: postgresql+psycopg://fxguard:fxguard@postgres:5432/fxguard
+      REDIS_URL: redis://redis:6379/0
+      USE_FAKEREDIS: "false"
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: ../infra/Dockerfile.web
+    ports: ["3000:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:
