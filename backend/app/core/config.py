@@ -19,6 +19,11 @@ class Settings(BaseSettings):
 
     access_token_ttl_s: int = 900
     refresh_token_ttl_s: int = 86_400
+    jwt_secret: str = ""  # required in prod; dev falls back to an ephemeral secret
+
+    @property
+    def jwt_secret_is_ephemeral(self) -> bool:
+        return not self.jwt_secret
 
 
 @lru_cache
