@@ -8,8 +8,10 @@ from app.core.config import Settings
 from app.main import create_app
 
 
-def client() -> TestClient:
-    return TestClient(create_app(Settings(env="test")))
+def client(tmp_path=None) -> TestClient:
+    return TestClient(
+        create_app(Settings(env="test", jwt_secret="test-secret-0123456789abcdef0123456789abcdef"))
+    )
 
 
 def test_health() -> None:
