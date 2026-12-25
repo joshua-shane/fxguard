@@ -6,6 +6,8 @@ wallets, rates, conversion and the fraud engine are added in later steps.
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -39,13 +41,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     from app.api.auth import router as auth_router
+    from app.api.rates import router as rates_router
     from app.api.wallets import ledger_error_handler
     from app.api.wallets import router as wallets_router
     from app.core.ledger import LedgerError
+    from app.services.rates import RateService, SimulatedSource
+
+    redis_client: Any
+    if settings.use_fakeredis:
+        import fakeredis
+
+        redis_client = fakeredis.FakeStrictRedis(decode_responses=True)
+    else:
+        import redis
+
+        redis_client = redis.Redis.from_url(settings.redis_url, decode_responses=True)
+    app.state.rates = RateService(
+        redis_client,
+        sources=[SimulatedSource("feedA", seed=11), SimulatedSource("feedB", seed=42)],
+        ttl_s=settings.rate_ttl_s,
+        max_deviation_bps=settings.rate_max_deviation_bps,
+    )
 
     app.add_exception_handler(LedgerError, ledger_error_handler)
     app.include_router(auth_router)
     app.include_router(wallets_router)
+    app.include_router(rates_router)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]

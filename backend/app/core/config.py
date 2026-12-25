@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     refresh_token_ttl_s: int = 86_400
     jwt_secret: str = ""  # required in prod; dev falls back to an ephemeral secret
 
+    rate_ttl_s: int = 30
+    rate_max_deviation_bps: int = 50
+
     @property
     def jwt_secret_is_ephemeral(self) -> bool:
         return not self.jwt_secret
