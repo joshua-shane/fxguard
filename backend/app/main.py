@@ -39,8 +39,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     from app.api.auth import router as auth_router
+    from app.api.wallets import ledger_error_handler
+    from app.api.wallets import router as wallets_router
+    from app.core.ledger import LedgerError
 
+    app.add_exception_handler(LedgerError, ledger_error_handler)
     app.include_router(auth_router)
+    app.include_router(wallets_router)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
