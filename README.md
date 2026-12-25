@@ -18,7 +18,7 @@ Docker Compose · GitHub Actions (pytest, bandit, pip-audit, vitest)
 | 1 | Scaffold, compose, CI (tests + bandit + dep audit) | done |
 | 2 | Argon2 auth, JWT, TOTP MFA | done |
 | 3 | Multi-currency wallets, double-entry ledger (Decimal, idempotency) | done |
-| 4 | Rate service: multi-source cross-validation, outlier rejection, Redis cache | planned |
+| 4 | Rate service: multi-source cross-validation, outlier rejection, Redis cache | done |
 | 5 | Quote & convert: time-limited quotes, atomic conversions, row locking | planned |
 | 6 | Hardening: request signing, replay protection, hash-chained audit, STRIDE | planned |
 | 7 | Fraud/AML: structuring/velocity/mule rules, ML anomaly model, sanctions screening | planned |

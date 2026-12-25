@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] — 2026-12-24 (Step 4: Rate service)
+
+### Added
+
+- Multi-source rate pipeline: two independent simulated feeds per pair,
+  median-based cross-validation with `max_deviation_bps` — fail-closed when
+  feeds disagree, so one manipulated source cannot move the published rate.
+- Redis-cached mids with short TTL (fakeredis in dev/tests), explicit refresh.
+- `GET /v1/rates/{base}/{quote}` + `POST .../refresh`; unknown pairs 422,
+  disagreement 503 (never a stale silent fallback).
+- 6 tests incl. an 8%-bias feed-tampering scenario reused by step 9.
+
 ## [0.3.0] — 2026-12-24 (Step 3: Wallets & double-entry ledger)
 
 ### Added
