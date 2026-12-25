@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.3.0] — 2026-12-24 (Step 3: Wallets & double-entry ledger)
+
+### Added
+
+- `Account`, `JournalEntry`, `IdempotencyKey` models; per-currency wallets
+  with a unique (user, currency) constraint.
+- Ledger core: Decimal-only money type (floats rejected), balanced-journal
+  invariant, overdraft rejection, `FOR UPDATE` row locks in deterministic
+  account order (deadlock-safe), `balances_from_ledger` audit recomputation.
+- Wallet API: create/list, deposit/withdraw against per-currency system
+  float accounts (play money), same-currency peer transfers — all bearer-auth
+  and idempotency-key guarded with cross-user key rejection.
+- Global `LedgerError` → HTTP mapping.
+- 7 new tests: conservation, replay, overdraft, atomic transfer, authz.
+
 ## [0.2.0] — 2026-12-24 (Step 2: Authentication)
 
 ### Added
