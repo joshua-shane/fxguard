@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.0] — 2026-12-26 (Step 5: Quotes & atomic conversion)
+
+### Added
+
+- `Quote` model: rate, spread, fee and payout captured server-side at quote
+  time with a bounded validity window (default 60 s).
+- Conversion engine: three balanced journals through house position accounts
+  (principal, fee, payout) — per-currency conservation holds after every FX
+  trade, verified by tests.
+- `POST /v1/quotes` and `POST /v1/quotes/{id}/convert` with row-locked
+  open→consumed state machine: replay returns 409, expiry 410, drained funds
+  422.
+- 6 tests incl. double-convert replay and ledger conservation.
+
+### Fixed
+
+- Committed the missing `app/services/__init__.py` packaging file.
+
 ## [0.4.0] — 2026-12-24 (Step 4: Rate service)
 
 ### Added
