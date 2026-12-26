@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     rate_ttl_s: int = 30
     rate_max_deviation_bps: int = 50
 
+    quote_ttl_s: int = 60
+    quote_spread_bps: int = 25
+    quote_fee_bps: int = 10
+
     @property
     def jwt_secret_is_ephemeral(self) -> bool:
         return not self.jwt_secret

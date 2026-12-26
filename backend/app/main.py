@@ -41,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     from app.api.auth import router as auth_router
+    from app.api.quotes import router as quotes_router
     from app.api.rates import router as rates_router
     from app.api.wallets import ledger_error_handler
     from app.api.wallets import router as wallets_router
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(wallets_router)
     app.include_router(rates_router)
+    app.include_router(quotes_router)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
