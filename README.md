@@ -20,7 +20,7 @@ Docker Compose · GitHub Actions (pytest, bandit, pip-audit, vitest)
 | 3 | Multi-currency wallets, double-entry ledger (Decimal, idempotency) | done |
 | 4 | Rate service: multi-source cross-validation, outlier rejection, Redis cache | done |
 | 5 | Quote & convert: time-limited quotes, atomic conversions, row locking | done |
-| 6 | Hardening: request signing, replay protection, hash-chained audit, STRIDE | planned |
+| 6 | Hardening: request signing, replay protection, hash-chained audit, STRIDE | done |
 | 7 | Fraud/AML: structuring/velocity/mule rules, ML anomaly model, sanctions screening | planned |
 | 8 | Analyst dashboard: alerts, explanations, SAR drafts | planned |
 | 9 | Attack simulator: replay, rate tampering, double-spend race, API abuse | planned |

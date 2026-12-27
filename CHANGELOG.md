@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.0] — 2026-12-27 (Step 6: Security hardening)
+
+### Added
+
+- Hash-chained audit log (`app/core/audit.py`): SHA-256 chain over canonical
+  payloads; register/login-failure/conversion events append inside the
+  caller's transaction; `GET /v1/audit/verify` walks the chain and pinpoints
+  payload tampering, insertion and deletion.
+- HMAC request signing middleware (`app/core/signing.py`): timestamp +
+  single-use nonce (Redis SETNX, ±5-min window) over body+path for all money
+  writes; tampered bodies fail 401.
+- STRIDE threat model (`docs/threat_model.md`) mapping each category to the
+  implemented control and its residual risk.
+- 8 tests: chain integrity/tamper/deletion, unsigned/stale/replayed/tampered
+  request rejection, read-path exemption.
+
 ## [0.5.0] — 2026-12-26 (Step 5: Quotes & atomic conversion)
 
 ### Added
