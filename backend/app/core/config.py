@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     quote_spread_bps: int = 25
     quote_fee_bps: int = 10
 
+    signing_secret: str = ""  # empty disables signature enforcement (dev default)
+
     @property
     def jwt_secret_is_ephemeral(self) -> bool:
         return not self.jwt_secret
