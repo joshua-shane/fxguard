@@ -78,4 +78,18 @@ def convert(quote_id: str, db: Db, uid: Uid) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail="quote already used") from None
     except QuoteError:
         raise HTTPException(status_code=404, detail="unknown quote") from None
+    from app.core.audit import append_event
+
+    append_event(
+        db,
+        "fx.converted",
+        {
+            "quote_id": quote.id,
+            "user_id": uid,
+            "pair": f"{quote.from_ccy}{quote.to_ccy}",
+            "from_amount": str(quote.from_amount),
+            "to_amount": str(quote.to_amount),
+        },
+    )
+    db.commit()
     return _quote_body(quote)

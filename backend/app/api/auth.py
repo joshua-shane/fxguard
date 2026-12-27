@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.audit import append_event
 from app.core.security import (
     TokenService,
     hash_password,
@@ -97,6 +98,7 @@ def register(body: RegisterIn, db: Db) -> dict[str, Any]:
         raise HTTPException(status_code=409, detail="account exists")
     user = User(email=email, password_hash=hash_password(body.password))
     db.add(user)
+    append_event(db, "auth.register", {"user_id": user.id, "email_domain": email.split("@")[-1]})
     db.commit()
     return {"user_id": user.id, "mfa_enabled": False}
 
@@ -129,6 +131,9 @@ def _register_failure(db: Db, user: User | None) -> None:
     if user is None:
         return
     user.failed_attempts += 1
+    append_event(
+        db, "auth.login_failed", {"user_id": user.id, "attempts": user.failed_attempts + 1}
+    )
     if user.failed_attempts >= MAX_FAILED:
         user.locked_until = datetime.now(UTC) + timedelta(minutes=LOCK_MINUTES)
         user.failed_attempts = 0

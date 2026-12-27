@@ -70,6 +70,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(rates_router)
     app.include_router(quotes_router)
 
+    if settings.signing_secret:
+        from app.core.signing import SignedRequestsMiddleware
+
+        app.add_middleware(
+            SignedRequestsMiddleware, secret=settings.signing_secret, redis_client=redis_client
+        )
+
+    from app.api.audit import router as audit_router
+
+    app.include_router(audit_router)
+
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
         """Baseline ASVS V12 headers on every response."""
