@@ -81,6 +81,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(audit_router)
 
+    from app.api.fraud import router as fraud_router
+
+    app.include_router(fraud_router)
+
     @app.middleware("http")
     async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
         """Baseline ASVS V12 headers on every response."""
