@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0] — 2026-12-29 (Step 8: Analyst console & SAR)
+
+### Added
+
+- `app/services/sar.py`: deterministic SAR drafting from persisted alerts,
+  grouped by typology, watermarked DRAFT ONLY (no LLM, no invented facts).
+- `GET /v1/fraud/alerts/{id}/sar` and `POST /v1/fraud/alerts/{id}/resolve`
+  (resolution is audit-chained).
+- Streamlit analyst console: severity-coloured queue, metrics, SAR editor,
+  one-click resolve.
+- 4 tests: SAR content/grouping, resolve flow, 404 path, pure-template.
+
 ## [0.7.0] — 2026-12-29 (Step 7: Fraud & AML engine)
 
 ### Added
