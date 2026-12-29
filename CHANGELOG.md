@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.7.0] — 2026-12-29 (Step 7: Fraud & AML engine)
+
+### Added
+
+- Rule engine (`app/services/fraud_rules.py`): structuring, round-tripping,
+  velocity and mule-inflow typologies with configurable thresholds; each alert
+  carries severity + human-readable reason, and the aggregate risk score is the
+  max severity blend.
+- Anomaly model (`app/services/anomaly.py`): IsolationForest over account-day
+  behavioural profiles (amount stats, cadence, counterparty diversity, night
+  share), trained on deterministic synthetic populations (AUC > 0.95 gate in
+  tests), persisted via joblib with lazy load-on-first-use.
+- Sanctions screening (`app/services/sanctions.py`): token-containment fuzzy
+  matching (typo- and initial-tolerant) against a clearly-synthetic demo
+  watchlist; production guidance documented for OFAC/UN feed swap-in.
+- `POST /v1/fraud/evaluate` + `GET /v1/fraud/alerts`: combined risk verdict,
+  persisted `FraudAlert` rows for the analyst queue, audit-chained event.
+- 13 tests incl. per-rule firing, clean-behaviour negatives, fuzzy-match
+  precision, endpoint auth and persistence.
+
+
 ## [0.6.0] — 2026-12-27 (Step 6: Security hardening)
 
 ### Added
