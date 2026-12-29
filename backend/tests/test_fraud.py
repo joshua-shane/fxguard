@@ -134,3 +134,44 @@ def test_fraud_alerts_persisted(client: TestClient) -> None:
 def test_evaluate_requires_auth(client: TestClient) -> None:
     r = client.post("/v1/fraud/evaluate", json={"transactions": [{"ts": 1, "amount": 5}]})
     assert r.status_code == 401
+
+
+def test_sar_draft_and_resolve(client: TestClient) -> None:
+    headers = auth(client, "f3@fx.test")
+    body = {
+        "transactions": [
+            {"ts": 1_770_000_000 + i * 60, "amount": 9_600, "direction": "in"} for i in range(3)
+        ]
+    }
+    client.post("/v1/fraud/evaluate", json=body, headers=headers)
+    alerts = client.get("/v1/fraud/alerts", headers=headers).json()
+    assert alerts
+    sar = client.get(f"/v1/fraud/alerts/{alerts[0]['id']}/sar", headers=headers)
+    assert sar.status_code == 200
+    draft = sar.json()["sar_draft"]
+    assert "SUSPICIOUS ACTIVITY REPORT" in draft and "DRAFT ONLY" in draft
+    assert "STRUCTURING" in draft
+
+    resolved = client.post(f"/v1/fraud/alerts/{alerts[0]['id']}/resolve", headers=headers)
+    assert resolved.status_code == 200 and resolved.json()["resolved"] is True
+    remaining = [a["id"] for a in client.get("/v1/fraud/alerts", headers=headers).json()]
+    assert alerts[0]["id"] not in remaining
+
+
+def test_sar_unknown_alert(client: TestClient) -> None:
+    headers = auth(client, "f4@fx.test")
+    assert client.get("/v1/fraud/alerts/99999/sar", headers=headers).status_code == 404
+
+
+def test_sar_template_pure() -> None:
+    from app.services.sar import draft_sar
+
+    assert draft_sar([]) == "No suspicious activity identified for this account."
+    text = draft_sar(
+        [
+            {"rule": "mule_inflow", "severity": "high", "score": 0.9, "detail": "6 senders"},
+            {"rule": "mule_inflow", "severity": "high", "score": 0.8, "detail": "7 senders"},
+        ],
+        account_ref="acct-7",
+    )
+    assert "acct-7" in text and text.count("MULE_INFLOW") == 1  # grouped by typology

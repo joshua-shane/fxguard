@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -131,3 +131,35 @@ def list_alerts(db: Db, _uid: Uid, limit: int = 50) -> list[dict[str, Any]]:
         }
         for r in rows
     ]
+
+
+@router.get("/alerts/{alert_id}/sar")
+def alert_sar(alert_id: int, db: Db, _uid: Uid) -> dict[str, str]:
+    """Auto-draft a SAR narrative from all alerts on the same account."""
+    from app.services.sar import draft_sar
+
+    target = db.get(FraudAlert, alert_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="unknown alert")
+    rows = db.scalars(
+        select(FraudAlert)
+        .where(FraudAlert.user_id == target.user_id)
+        .order_by(FraudAlert.created_at)
+    ).all()
+    payload = [
+        {"rule": r.rule, "severity": r.severity, "score": r.score, "detail": r.detail} for r in rows
+    ]
+    return {"sar_draft": draft_sar(payload, account_ref=str(target.user_id))}
+
+
+@router.post("/alerts/{alert_id}/resolve")
+def resolve_alert(alert_id: int, db: Db, _uid: Uid) -> dict[str, Any]:
+    from app.core.audit import append_event
+
+    row = db.get(FraudAlert, alert_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="unknown alert")
+    row.resolved = True
+    append_event(db, "fraud.alert_resolved", {"alert_id": alert_id, "rule": row.rule})
+    db.commit()
+    return {"id": alert_id, "resolved": True}
